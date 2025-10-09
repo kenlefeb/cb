@@ -1,0 +1,6 @@
+@ProximityCB.Api_HostAddress = http://localhost:5227
+
+GET {{ProximityCB.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

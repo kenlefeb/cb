@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ProximityCBApp.Features.ProximityCB.PushToTalk.PushToTalkPage"
+             Title="Push To Talk">
+    <Grid Padding="24" RowDefinitions="Auto,*" RowSpacing="24">
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Hands-free Push-to-Talk"
+                   FontSize="24"
+                   FontAttributes="Bold" />
+            <Label Text="This placeholder surface will host the voice control state, channel indicators, and safety prompts." />
+        </VerticalStackLayout>
+        <Border Grid.Row="1"
+                BackgroundColor="{StaticResource Color.Surface}"
+                StrokeShape="RoundRectangle 32"
+                Padding="32">
+            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="16">
+                <Label Text="Tap &amp; hold to simulate PTT" HorizontalOptions="Center" />
+                <Button Text="Push To Talk"/> 
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

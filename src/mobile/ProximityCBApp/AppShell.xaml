@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="ProximityCBApp.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:discovery="clr-namespace:ProximityCBApp.Features.ProximityCB.Discovery"
+       xmlns:ptt="clr-namespace:ProximityCBApp.Features.ProximityCB.PushToTalk"
+       xmlns:safety="clr-namespace:ProximityCBApp.Features.ProximityCB.Safety"
+       Shell.FlyoutBehavior="Disabled"
+       Shell.NavBarIsVisible="False">
+
+    <TabBar>
+        <ShellContent Title="Discover"
+                      Route="discovery"
+                      ContentTemplate="{DataTemplate discovery:DiscoveryPage}" />
+        <ShellContent Title="Push To Talk"
+                      Route="push-to-talk"
+                      ContentTemplate="{DataTemplate ptt:PushToTalkPage}" />
+        <ShellContent Title="Safety"
+                      Route="safety"
+                      ContentTemplate="{DataTemplate safety:SafetyPage}" />
+    </TabBar>
+
+</Shell>
