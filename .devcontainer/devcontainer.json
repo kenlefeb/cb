@@ -1,0 +1,60 @@
+{
+  "name": "spec-kit + Copilot (full-stack)",
+  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {},
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts",
+      "packageManager": "pnpm"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // OPTIONAL: only if you want Docker inside the container (e.g., local DBs/Testcontainers)
+    // "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    // OPTIONAL: postgres client tooling, etc.
+    // "ghcr.io/rails/devcontainer/features/postgres-client:1.1.3": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "ms-dotnettools.csharp",
+        "ms-azuretools.vscode-docker",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint"
+      ],
+      "settings": {
+        // Make Copilot always on in containers
+        "dev.containers.defaultExtensions": [
+          "GitHub.copilot",
+          "GitHub.copilot-chat"
+        ]
+      }
+    }
+  },
+  "postCreateCommand": [
+    // Install uv (fast Python tool mgr used by spec-kit)
+    "bash -lc \"curl -LsSf https://astral.sh/uv/install.sh | sh\"",
+    // Make sure uv is on PATH in this shell
+    "bash -lc \"echo 'export PATH=\\\"$HOME/.local/bin:$PATH\\\"' >> ~/.bashrc\"",
+    // Optional: verify toolchain
+    "bash -lc \"dotnet --info && node -v && pnpm -v && python -V && uv --version\""
+  ],
+  "remoteUser": "vscode",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+  "forwardPorts": [5173, 5001, 8080],
+  "portsAttributes": {
+    "5173": { "label": "Vite/Frontend" },
+    "5001": { "label": ".NET API" },
+    "8080": { "label": "Aspire Dashboard/Other" }
+  }
+}
