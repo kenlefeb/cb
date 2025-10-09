@@ -13,7 +13,7 @@
     "ghcr.io/devcontainers/features/python:1": {
       "version": "3.12"
     },
-    "ghcr.io/devcontainers/features/github-cli:1": {},
+  "ghcr.io/devcontainers/features/github-cli:1": {}
     // OPTIONAL: only if you want Docker inside the container (e.g., local DBs/Testcontainers)
     // "ghcr.io/devcontainers/features/docker-in-docker:2": {}
     // OPTIONAL: postgres client tooling, etc.
@@ -39,12 +39,15 @@
     }
   },
   "postCreateCommand": [
+    // Ensure git-lfs is available for pre-push hooks
+    "bash -lc \"sudo apt-get update && sudo apt-get install -y git-lfs\"",
+    "bash -lc \"git lfs install --system || git lfs install\"",
     // Install uv (fast Python tool mgr used by spec-kit)
     "bash -lc \"curl -LsSf https://astral.sh/uv/install.sh | sh\"",
     // Make sure uv is on PATH in this shell
     "bash -lc \"echo 'export PATH=\\\"$HOME/.local/bin:$PATH\\\"' >> ~/.bashrc\"",
     // Optional: verify toolchain
-    "bash -lc \"dotnet --info && node -v && pnpm -v && python -V && uv --version\""
+    "bash -lc \"dotnet --info && node -v && pnpm -v && python -V && uv --version && git lfs version\""
   ],
   "remoteUser": "vscode",
   "hostRequirements": {
