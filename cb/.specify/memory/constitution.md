@@ -37,6 +37,35 @@ This project delivers a location-based real-time conversation platform, similar 
 
 - **Design Governance:** Any new components or screens must inherit from these tokens and style dictionaries. Divergence from this system requires Design Lead or Architect approval.
 
+## 🚗 Safety Standards for In-Vehicle Usage
+
+To ensure responsible and lawful use of the application while operating a motor vehicle, the following safety standards shall apply:
+
+### 1. Hands-Free Operation Requirement
+- The application must support full hands-free interaction when accessed in a vehicle.
+- All core features intended for use while driving shall be operable via voice commands or other non-manual interfaces.
+- Visual or tactile engagement with the app while driving is strictly discouraged and shall be minimized by design.
+- Very limited, large controls may be used, especially if rendered through CarPlay or Android Auto.
+
+### 2. Driving Status Confirmation
+- Before enabling any feature that requires manual input (e.g., typing, tapping, or gestural interaction), the app shall prompt the user to confirm they are not currently driving.
+- If the user indicates they are driving, such features shall remain disabled until the driving status changes.
+
+### 3. Context-Aware Restrictions
+- The app shall detect or infer driving status using available device sensors (e.g., GPS speed, Bluetooth car connection) where permitted.
+- When driving is detected, the app shall:
+  - Limit access to non-essential features.
+  - Prioritize safety-critical notifications and suppress non-urgent alerts.
+
+### 4. Legal Compliance
+- The app shall comply with all applicable local, state, and federal laws regarding mobile device usage while driving.
+- Users shall be reminded that they are solely responsible for adhering to traffic laws and maintaining control of their vehicle at all times.
+
+### 5. Emergency Override
+- In case of emergency, the app may allow limited manual interaction if:
+  - The user explicitly confirms the situation.
+  - The interaction is brief and designed to facilitate safety (e.g., calling emergency services).
+
 ## Observability
 - Structured logs (JSON) with `trace_id`/`span_id`; OpenTelemetry tracing; key metrics: RPS, latency, errors; dashboards & alerts required pre-merge.
 

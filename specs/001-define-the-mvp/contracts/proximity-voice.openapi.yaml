@@ -1,0 +1,251 @@
+openapi: 3.1.0
+info:
+  title: Proximity CB Voice API
+  version: 0.1.0
+servers:
+  - url: https://api.cb-app.dev
+paths:
+  /channels:
+    get:
+      summary: List nearby channels
+      description: Returns CB channels within the caller-specified radius, sorted by proximity and activity.
+      parameters:
+        - in: query
+          name: latitude
+          schema:
+            type: number
+            format: double
+          required: true
+        - in: query
+          name: longitude
+          schema:
+            type: number
+            format: double
+          required: true
+        - in: query
+          name: radiusMiles
+          schema:
+            type: number
+            minimum: 0.5
+            maximum: 20
+            default: 5
+        - in: query
+          name: visibilityToken
+          schema:
+            type: string
+          description: Signed token proving current privacy tier.
+      responses:
+        '200':
+          description: Channels within radius.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelListResponse'
+  /channels/{channelId}/join:
+    post:
+      summary: Join a channel
+      description: Reserves a media slot and returns credentials for the audio relay.
+      parameters:
+        - in: path
+          name: channelId
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 40
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinChannelRequest'
+      responses:
+        '200':
+          description: Join successful.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinChannelResponse'
+        '409':
+          description: Channel busy or safety policy violation.
+  /transmissions:
+    post:
+      summary: Register a transmission
+      description: Records metadata for a completed push-to-talk segment and provides storage policy directives.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransmissionRecord'
+      responses:
+        '202':
+          description: Transmission accepted for retention.
+  /safety-state:
+    put:
+      summary: Update inferred safety state
+      description: Submits evidence about the operator's driving status to enforce UI restrictions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafetyStateUpdate'
+      responses:
+        '204':
+          description: Safety state updated.
+  /preferences:
+    patch:
+      summary: Update discovery preferences
+      description: Adjusts discovery radius, visibility tier, and direct hail settings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferencePatch'
+      responses:
+        '200':
+          description: Updated preference snapshot returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferenceResponse'
+components:
+  schemas:
+    ChannelListResponse:
+      type: object
+      properties:
+        traceId:
+          type: string
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChannelSummary'
+    ChannelSummary:
+      type: object
+      properties:
+        channelId:
+          type: integer
+        name:
+          type: string
+        channelType:
+          type: string
+          enum: [Standard, Emergency, Route]
+        distanceMiles:
+          type: number
+        participantCount:
+          type: integer
+        latencyP95Ms:
+          type: integer
+        visibility:
+          type: string
+        emergencyOnly:
+          type: boolean
+    JoinChannelRequest:
+      type: object
+      required: [handleId, deviceId, drivingMode]
+      properties:
+        handleId:
+          type: string
+        deviceId:
+          type: string
+        drivingMode:
+          type: boolean
+        safetyEvidence:
+          type: array
+          items:
+            type: string
+    JoinChannelResponse:
+      type: object
+      properties:
+        mediaEndpoint:
+          type: string
+        accessToken:
+          type: string
+        expiresInSeconds:
+          type: integer
+        etiquette:
+          type: object
+          properties:
+            halfDuplex:
+              type: boolean
+            emergencyChannel:
+              type: boolean
+    TransmissionRecord:
+      type: object
+      required: [channelId, handleId, startTimestamp, durationMs, latencyMetrics, packetLoss, blobUri]
+      properties:
+        channelId:
+          type: integer
+        handleId:
+          type: string
+        startTimestamp:
+          type: string
+          format: date-time
+        durationMs:
+          type: integer
+          maximum: 30000
+        latencyMetrics:
+          type: object
+          properties:
+            p50:
+              type: integer
+            p95:
+              type: integer
+        packetLoss:
+          type: number
+        blobUri:
+          type: string
+        retention:
+          type: string
+          enum: [Retain30Days, DeleteOnPublish, UnderInvestigation]
+        traceId:
+          type: string
+    SafetyStateUpdate:
+      type: object
+      required: [handleId, detectedStatus, evidence]
+      properties:
+        handleId:
+          type: string
+        detectedStatus:
+          type: string
+          enum: [Driving, Stationary, Passenger]
+        evidence:
+          type: array
+          items:
+            type: string
+        detectedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+    PreferencePatch:
+      type: object
+      properties:
+        discoveryRadiusMiles:
+          type: number
+          minimum: 0.5
+          maximum: 20
+        visibilityTier:
+          type: string
+          enum: [Public, FriendsOnly, Invisible]
+        allowDirectHails:
+          type: boolean
+        traceId:
+          type: string
+    PreferenceResponse:
+      type: object
+      properties:
+        handleId:
+          type: string
+        discoveryRadiusMiles:
+          type: number
+        visibilityTier:
+          type: string
+        allowDirectHails:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
