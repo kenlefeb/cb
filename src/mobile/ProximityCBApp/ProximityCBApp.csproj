@@ -1,8 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net8.0-ios;net8.0-android;net8.0-maccatalyst</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net8.0-windows10.0.19041.0</TargetFrameworks>
+		<!-- Use .NET 9.0 with Xcode 26 support as per https://github.com/dotnet/macios/releases/tag/dotnet-10.0.1xx-rc.1-10727 -->
+		<TargetFrameworks>net9.0-ios26.0;net9.0-android;net9.0-maccatalyst26.0</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
+		<!-- Suppress Xcode 26 preview warning -->
+		<NoWarn>$(NoWarn);XCODE_26_0_PREVIEW</NoWarn>
 		<OutputType>Exe</OutputType>
 		<RootNamespace>ProximityCBApp</RootNamespace>
 		<UseMaui>true</UseMaui>
@@ -46,8 +49,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="../shared/ProximityCB.Shared.Contracts/ProximityCB.Shared.Contracts.csproj" />
-		<ProjectReference Include="../shared/ProximityCB.Shared.Telemetry/ProximityCB.Shared.Telemetry.csproj" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.82" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../../shared/ProximityCB.Shared.Contracts/ProximityCB.Shared.Contracts.csproj" />
+		<ProjectReference Include="../../shared/ProximityCB.Shared.Telemetry/ProximityCB.Shared.Telemetry.csproj" />
 	</ItemGroup>
 
 </Project>

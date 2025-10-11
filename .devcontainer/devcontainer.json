@@ -1,6 +1,6 @@
 {
   "name": "spec-kit + Copilot (full-stack)",
-  "image": "mcr.microsoft.com/dotnet/sdk:8.0",
+  "image": "mcr.microsoft.com/dotnet/sdk:9.0",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {},
     "ghcr.io/devcontainers/features/dotnet:2": {
@@ -45,9 +45,7 @@
     // Install uv (fast Python tool mgr used by spec-kit)
     "bash -lc \"curl -LsSf https://astral.sh/uv/install.sh | sh\"",
     // Install .NET MAUI workload (for mobile dev)
-    "bash -lc \"dotnet workload install maui ios\"",
-    // Optional: if you want to build for Mac Catalyst (Mac apps)
-    "bash -lc \"dotnet workload install maccatalyst\"",
+    "bash -lc \"dotnet workload install maui\"",
     // Append custom configurations to existing bashrc (with duplicate prevention)
     "bash -lc \"grep -q 'ProximityCB custom configurations - START' ~/.bashrc || cat /workspaces/cb/.devcontainer/.bashrc >> ~/.bashrc\"",
     // Verify installations
