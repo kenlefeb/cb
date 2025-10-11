@@ -24,7 +24,7 @@ print_usage() {
     echo "  mobile-android   Build backend + mobile (Android only)"
     echo "  mobile-apple     Build backend + mobile (iOS/Mac - requires Xcode)"
     echo "  mobile-all       Build backend + mobile (all platforms)"
-    echo "  full             Build everything including tests"
+    echo "  full             Build backend + shared (no mobile platforms)"
     echo "  clean            Clean all build outputs"
     echo "  run-backend      Build and run the backend API"
     echo "  test             Run all tests"
@@ -95,10 +95,10 @@ build_mobile_all() {
     echo -e "${GREEN}Mobile (all platforms) build completed successfully!${NC}"
 }
 
-# Function to build everything including tests
+# Function to build everything including tests (no mobile platforms)
 build_full() {
-    echo -e "${YELLOW}Building complete solution...${NC}"
-    dotnet build ProximityCB.sln --configuration Release -p:BuildAndroidPlatforms=true
+    echo -e "${YELLOW}Building complete solution (backend + shared)...${NC}"
+    dotnet build ProximityCB.sln --configuration Release
     echo -e "${GREEN}Full build completed successfully!${NC}"
 }
 

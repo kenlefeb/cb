@@ -24,7 +24,7 @@ function Show-Usage {
     Write-Host "  mobile-android   Build backend + mobile (Android only)" -ForegroundColor $Green
     Write-Host "  mobile-apple     Build backend + mobile (iOS/Mac - requires Xcode)" -ForegroundColor $Green
     Write-Host "  mobile-all       Build backend + mobile (all platforms)" -ForegroundColor $Green
-    Write-Host "  full             Build everything including tests" -ForegroundColor $Green
+    Write-Host "  full             Build backend + shared (no mobile platforms)" -ForegroundColor $Green
     Write-Host "  clean            Clean all build outputs" -ForegroundColor $Green
     Write-Host "  run-backend      Build and run the backend API" -ForegroundColor $Green
     Write-Host "  test             Run all tests" -ForegroundColor $Green
@@ -97,8 +97,8 @@ function Build-MobileAll {
 }
 
 function Build-Full {
-    Write-Host "Building complete solution..." -ForegroundColor $Yellow
-    dotnet build ProximityCB.sln --configuration Release -p:BuildAndroidPlatforms=true
+    Write-Host "Building complete solution (backend + shared)..." -ForegroundColor $Yellow
+    dotnet build ProximityCB.sln --configuration Release
     if ($LASTEXITCODE -eq 0) {
         Write-Host "Full build completed successfully!" -ForegroundColor $Green
     } else {

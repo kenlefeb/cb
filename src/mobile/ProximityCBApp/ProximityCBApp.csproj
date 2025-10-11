@@ -8,15 +8,18 @@
 		<TargetFrameworks Condition="'$(BuildAllPlatforms)' == 'true'">net9.0-ios26.0;net9.0-android;net9.0-maccatalyst26.0</TargetFrameworks>
 		<TargetFrameworks Condition="'$(BuildApplePlatforms)' == 'true' AND '$(BuildAllPlatforms)' != 'true'">net9.0-ios26.0;net9.0-maccatalyst26.0</TargetFrameworks>
 		<TargetFrameworks Condition="'$(BuildAndroidPlatforms)' == 'true' AND '$(BuildAllPlatforms)' != 'true'">net9.0-android</TargetFrameworks>
-		<!-- Default: Build only Android if no platform specified -->
-		<TargetFrameworks Condition="'$(TargetFrameworks)' == ''">net9.0-android</TargetFrameworks>
+		<!-- Default: Skip mobile platforms if none specified (backend-only development) -->
+		<TargetFrameworks Condition="'$(TargetFrameworks)' == ''">net9.0</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
 		<!-- Suppress Xcode 26 preview warning -->
 		<NoWarn>$(NoWarn);XCODE_26_0_PREVIEW</NoWarn>
-		<OutputType>Exe</OutputType>
+		
+		<!-- Conditional MAUI properties - only when building mobile platforms -->
+		<OutputType Condition="'$(TargetFrameworks)' != 'net9.0'">Exe</OutputType>
+		<OutputType Condition="'$(TargetFrameworks)' == 'net9.0'">Library</OutputType>
 		<RootNamespace>ProximityCBApp</RootNamespace>
-		<UseMaui>true</UseMaui>
-		<SingleProject>true</SingleProject>
+		<UseMaui Condition="'$(TargetFrameworks)' != 'net9.0'">true</UseMaui>
+		<SingleProject Condition="'$(TargetFrameworks)' != 'net9.0'">true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 
@@ -38,7 +41,8 @@
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</TargetPlatformMinVersion>
 	</PropertyGroup>
 
-	<ItemGroup>
+	<!-- MAUI Resources - only when building mobile platforms -->
+	<ItemGroup Condition="'$(TargetFrameworks)' != 'net9.0'">
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\appicon.svg" ForegroundFile="Resources\appiconfg.svg" Color="#2D3748" />
 
@@ -55,8 +59,24 @@
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
-	<ItemGroup>
+	<ItemGroup Condition="'$(TargetFrameworks)' != 'net9.0'">
 		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.82" />
+	</ItemGroup>
+
+	<!-- Exclude platform-specific files when building as regular .NET library -->
+	<ItemGroup Condition="'$(TargetFrameworks)' == 'net9.0'">
+		<Compile Remove="Platforms/**" />
+		<Compile Remove="App.xaml.cs" />
+		<Compile Remove="AppShell.xaml.cs" />
+		<Compile Remove="MainPage.xaml.cs" />
+		<Compile Remove="MauiProgram.cs" />
+		<Compile Remove="Features/**/*.xaml.cs" />
+		<None Include="App.xaml.cs" />
+		<None Include="AppShell.xaml.cs" />
+		<None Include="MainPage.xaml.cs" />
+		<None Include="MauiProgram.cs" />
+		<None Include="Features/**/*.xaml.cs" />
+		<None Include="Platforms/**" />
 	</ItemGroup>
 
 	<ItemGroup>
