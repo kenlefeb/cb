@@ -1,6 +1,6 @@
 {
   "name": "spec-kit + Copilot (full-stack)",
-  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "image": "mcr.microsoft.com/dotnet/sdk:8.0",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {},
     "ghcr.io/devcontainers/features/dotnet:2": {
@@ -44,9 +44,13 @@
     "bash -lc \"git lfs install --system || git lfs install\"",
     // Install uv (fast Python tool mgr used by spec-kit)
     "bash -lc \"curl -LsSf https://astral.sh/uv/install.sh | sh\"",
-    // Make sure uv is on PATH in this shell
-    "bash -lc \"echo 'export PATH=\\\"$HOME/.local/bin:$PATH\\\"' >> ~/.bashrc\"",
-    // Optional: verify toolchain
+    // Install .NET MAUI workload (for mobile dev)
+    "bash -lc \"dotnet workload install maui ios\"",
+    // Optional: if you want to build for Mac Catalyst (Mac apps)
+    "bash -lc \"dotnet workload install maccatalyst\"",
+    // Append custom configurations to existing bashrc (with duplicate prevention)
+    "bash -lc \"grep -q 'ProximityCB custom configurations - START' ~/.bashrc || cat /workspaces/cb/.devcontainer/.bashrc >> ~/.bashrc\"",
+    // Verify installations
     "bash -lc \"dotnet --info && node -v && pnpm -v && python -V && uv --version && git lfs version\""
   ],
   "remoteUser": "vscode",
