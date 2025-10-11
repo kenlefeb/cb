@@ -27,6 +27,8 @@ print_usage() {
     echo "  full             Build backend + shared (no mobile platforms)"
     echo "  clean            Clean all build outputs"
     echo "  run-backend      Build and run the backend API"
+    echo "  run-frontend     Start the web frontend server"
+    echo "  run-fullstack    Run both backend API and web frontend"
     echo "  test             Run all tests"
     echo ""
     echo "Examples:"
@@ -34,6 +36,8 @@ print_usage() {
     echo "  $0 mobile-android    # Build for Android development"
     echo "  $0 mobile-apple      # Build for iOS/Mac development"
     echo "  $0 run-backend       # Start the API server"
+    echo "  $0 run-frontend      # Start the web frontend"
+    echo "  $0 run-fullstack     # Start both backend + frontend"
 }
 
 # Function to clean builds
@@ -114,11 +118,55 @@ run_backend() {
     echo -e "${YELLOW}Building and running backend API...${NC}"
     build_backend
     echo -e "${YELLOW}Starting API server...${NC}"
-    echo -e "${BLUE}API will be available at: https://localhost:5001${NC}"
-    echo -e "${BLUE}Swagger UI will be available at: https://localhost:5001/swagger${NC}"
+    echo -e "${BLUE}API will be available at: http://localhost:5000${NC}"
+    echo -e "${BLUE}Swagger UI will be available at: http://localhost:5000/swagger${NC}"
     echo -e "${YELLOW}Press Ctrl+C to stop the server${NC}"
     echo ""
     dotnet run --project src/backend/ProximityCB.Api/ProximityCB.Api.csproj --configuration Release
+}
+
+# Function to run frontend
+run_frontend() {
+    echo -e "${YELLOW}Starting web frontend server...${NC}"
+    echo -e "${BLUE}Frontend will be available at: http://localhost:3000${NC}"
+    echo -e "${BLUE}Make sure your API is running on http://localhost:5000${NC}"
+    echo -e "${YELLOW}Press Ctrl+C to stop the server${NC}"
+    echo ""
+    python3 src/frontend/server.py
+}
+
+# Function to run full stack (backend + frontend)
+run_fullstack() {
+    echo -e "${YELLOW}Starting full-stack application...${NC}"
+    echo -e "${BLUE}This will start both backend API and web frontend${NC}"
+    echo ""
+    
+    # Check if tmux is available for split terminals
+    if command -v tmux &> /dev/null; then
+        echo -e "${YELLOW}Using tmux to run both servers...${NC}"
+        echo -e "${BLUE}Backend API: http://localhost:5000${NC}"
+        echo -e "${BLUE}Web Frontend: http://localhost:3000${NC}"
+        echo -e "${YELLOW}Press Ctrl+C in each pane to stop servers${NC}"
+        echo ""
+        
+        # Create new tmux session with split panes
+        tmux new-session -d -s proximitycb
+        tmux split-window -h -t proximitycb
+        
+        # Run backend in left pane
+        tmux send-keys -t proximitycb:0.0 "./build.sh run-backend" Enter
+        
+        # Run frontend in right pane  
+        tmux send-keys -t proximitycb:0.1 "./build.sh run-frontend" Enter
+        
+        # Attach to session
+        tmux attach-session -t proximitycb
+    else
+        echo -e "${RED}tmux not found. Please install tmux or run servers separately:${NC}"
+        echo -e "${YELLOW}Terminal 1: ./build.sh run-backend${NC}"
+        echo -e "${YELLOW}Terminal 2: ./build.sh run-frontend${NC}"
+        exit 1
+    fi
 }
 
 # Main script logic
@@ -143,6 +191,12 @@ case "${1:-help}" in
         ;;
     "run-backend")
         run_backend
+        ;;
+    "run-frontend")
+        run_frontend
+        ;;
+    "run-fullstack")
+        run_fullstack
         ;;
     "test")
         run_tests

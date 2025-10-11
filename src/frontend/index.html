@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProximityCB - Web Interface</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: #2D3748;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status.connected { background: #48BB78; color: white; }
+        .status.disconnected { background: #F56565; color: white; }
+        .api-links a {
+            display: inline-block;
+            margin-right: 15px;
+            padding: 10px 15px;
+            background: #4299E1;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .api-links a:hover {
+            background: #3182CE;
+        }
+        #channels-list {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+        button {
+            background: #4299E1;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #3182CE;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔊 ProximityCB - Web Interface</h1>
+        <p>Web frontend for ProximityCB proximity-based voice communication</p>
+        <div>
+            <span>API Status: </span>
+            <span id="api-status" class="status disconnected">Checking...</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🔗 API Endpoints</h2>
+        <div class="api-links">
+            <a href="http://localhost:5000/swagger" target="_blank">📚 API Documentation (Swagger)</a>
+            <a href="http://localhost:5000/health" target="_blank">❤️ Health Check</a>
+            <a href="http://localhost:5000/api/channels" target="_blank">📡 Channels API</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📡 Channel Discovery</h2>
+        <button onclick="discoverChannels()">🔍 Discover Channels</button>
+        <button onclick="refreshStatus()">🔄 Refresh Status</button>
+        <div id="channels-list">
+            <p><em>Click "Discover Channels" to fetch available channels...</em></p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🎯 Quick Actions</h2>
+        <button onclick="testHealth()">Test API Health</button>
+        <button onclick="openSwagger()">Open API Docs</button>
+        <div id="results" style="margin-top: 15px; padding: 10px; background: #f0f0f0; border-radius: 4px; display: none;">
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        
+        // Check API status on load
+        checkApiStatus();
+        
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const statusElement = document.getElementById('api-status');
+                
+                if (response.ok) {
+                    statusElement.textContent = 'Connected';
+                    statusElement.className = 'status connected';
+                } else {
+                    statusElement.textContent = 'API Error';
+                    statusElement.className = 'status disconnected';
+                }
+            } catch (error) {
+                const statusElement = document.getElementById('api-status');
+                statusElement.textContent = 'Disconnected';
+                statusElement.className = 'status disconnected';
+            }
+        }
+        
+        async function discoverChannels() {
+            const resultsDiv = document.getElementById('channels-list');
+            resultsDiv.innerHTML = '<p>🔍 Discovering channels...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/channels`);
+                
+                if (response.ok) {
+                    const channels = await response.json();
+                    if (channels.length === 0) {
+                        resultsDiv.innerHTML = '<p>📭 No channels found. This is expected in the initial setup.</p>';
+                    } else {
+                        let html = '<h3>Found Channels:</h3><ul>';
+                        channels.forEach(channel => {
+                            html += `<li>📡 ${channel.name || channel.id || 'Unnamed Channel'}</li>`;
+                        });
+                        html += '</ul>';
+                        resultsDiv.innerHTML = html;
+                    }
+                } else {
+                    resultsDiv.innerHTML = `<p>❌ Error fetching channels: ${response.status} ${response.statusText}</p>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<p>❌ Failed to connect to API: ${error.message}</p>`;
+            }
+        }
+        
+        async function testHealth() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '🔍 Testing API health...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.text();
+                
+                if (response.ok) {
+                    resultsDiv.innerHTML = `✅ API Health Check: ${data}`;
+                } else {
+                    resultsDiv.innerHTML = `❌ Health Check Failed: ${response.status}`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `❌ Cannot connect to API: ${error.message}`;
+            }
+        }
+        
+        function openSwagger() {
+            window.open(`${API_BASE}/swagger`, '_blank');
+        }
+        
+        function refreshStatus() {
+            checkApiStatus();
+        }
+        
+        // Auto-refresh API status every 30 seconds
+        setInterval(checkApiStatus, 30000);
+    </script>
+</body>
+</html>
