@@ -1,8 +1,15 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<!-- Use .NET 9.0 with Xcode 26 support as per https://github.com/dotnet/macios/releases/tag/dotnet-10.0.1xx-rc.1-10727 -->
-		<TargetFrameworks>net9.0-ios26.0;net9.0-android;net9.0-maccatalyst26.0</TargetFrameworks>
+		<!-- Configure platforms based on available tooling -->
+		<!-- To build for iOS/Mac: dotnet build -p:BuildApplePlatforms=true -->
+		<!-- To build for Android: dotnet build -p:BuildAndroidPlatforms=true -->
+		<!-- To build all: dotnet build -p:BuildAllPlatforms=true -->
+		<TargetFrameworks Condition="'$(BuildAllPlatforms)' == 'true'">net9.0-ios26.0;net9.0-android;net9.0-maccatalyst26.0</TargetFrameworks>
+		<TargetFrameworks Condition="'$(BuildApplePlatforms)' == 'true' AND '$(BuildAllPlatforms)' != 'true'">net9.0-ios26.0;net9.0-maccatalyst26.0</TargetFrameworks>
+		<TargetFrameworks Condition="'$(BuildAndroidPlatforms)' == 'true' AND '$(BuildAllPlatforms)' != 'true'">net9.0-android</TargetFrameworks>
+		<!-- Default: Build only Android if no platform specified -->
+		<TargetFrameworks Condition="'$(TargetFrameworks)' == ''">net9.0-android</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
 		<!-- Suppress Xcode 26 preview warning -->
 		<NoWarn>$(NoWarn);XCODE_26_0_PREVIEW</NoWarn>
