@@ -68,7 +68,7 @@ As a driver, I want the app to continue tracking my location while running in th
 
 **Principle Alignment**:
 - **Principle I (Authentic CB Experience)**: CB radios operate continuously; background location maintains this always-on feel.
-- **Principle III (Safety & Legal Compliance)**: Background location requires enhanced disclosure under iOS App Store guidelines and applicable privacy regulations. Must clearly explain battery impact and data usage.
+- **Principle III (Safety & Legal Compliance)**: Background location requires enhanced disclosure under iOS App Store guidelines and applicable privacy regulations. Must clearly explain battery impact and data usage. Required iOS Info.plist keys: `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, and `UIBackgroundModes: ["location"]`. Background mode justification: maintaining driver presence on shared channels for real-time communication.
 - **Principle IV (Resilient Edge Connectivity)**: Must handle transitions between foreground/background gracefully, including GPS signal loss and recovery.
 
 **Acceptance Scenarios**:
@@ -87,6 +87,12 @@ As a driver, I want the app to continue tracking my location while running in th
 - What happens when two users are at exactly the boundary of each other's range? The system should apply a small hysteresis buffer (e.g., 10% of range) to prevent users from rapidly appearing and disappearing from each other's channel lists.
 - What happens when the device's location services are disabled system-wide? The system should detect this and guide the user to the device settings.
 - What happens in regions where location services behave differently (e.g., reduced GPS accuracy in dense urban areas)? The system should function with degraded accuracy and avoid presenting false precision to the user.
+- What happens when the user revokes location permission while the app is running? The system should stop tracking, clear cached location, and show a re-enable prompt.
+- What happens when the user's "Always" permission is downgraded to "While Using" while the app is backgrounded? The system should stop the background task, enter the grace period, and stop tracking when the grace period expires.
+- What happens on first launch vs. returning user? First launch shows the permission prompt with rationale; a returning user with prior grant skips directly to tracking.
+- What happens when the OS kills the background task due to resource pressure? The system should re-register the background task on the next foreground resume.
+- What happens when the app is force-quit (not just backgrounded)? All tracking stops. The system restarts tracking on next app launch if permission is still granted.
+- What happens when the user has iOS 14+ "approximate location" enabled instead of precise? Geohash precision degrades; the system should function correctly but display a degraded accuracy indicator to the user.
 
 ## Requirements *(mandatory)*
 
@@ -97,15 +103,17 @@ As a driver, I want the app to continue tracking my location while running in th
 - **FR-003**: System MUST support proximity calculations against channel preset radii: Local (5 miles), Regional (25 miles), and Wide (50 miles), as defined by the Channel/Radius Selection feature (spec 005).
 - **FR-004**: System MUST calculate distance between users to determine who is "in range" for channel participation.
 - **FR-005**: System MUST persist the user's selected channel (and its associated radius) locally across app sessions, as defined by the Channel/Radius Selection feature (spec 005).
-- **FR-006**: System MUST support both foreground and background location tracking, respecting the permission level granted by the user. When the user has "While Using" permission and the app is backgrounded, the system MUST continue tracking for a configurable grace period (default 30 seconds) before stopping.
+- **FR-006**: System MUST support both foreground and background location tracking, respecting the permission level granted by the user. When the user has "While Using" permission and the app is backgrounded, the system MUST continue tracking for a configurable grace period (default 30 seconds) before stopping. When the app returns to the foreground after the grace period has expired, tracking MUST resume immediately.
 - **FR-006a**: System MUST provide an optional "continuous background presence" setting that, when enabled, maintains location tracking in the background regardless of permission tier. This setting is intended for devices that are plugged in or where battery life is not a concern.
 - **FR-007**: System MUST display a staleness indicator when the user's location has not been updated for more than 2 minutes.
 - **FR-008**: System MUST apply a hysteresis buffer of 10% of the configured range to prevent rapid toggling of nearby-user visibility at range boundaries.
-- **FR-009**: System MUST never transmit or store the user's precise coordinates on any server; proximity calculations should use obfuscated or coarsened location data. (Principle III)
-- **FR-010**: System MUST gracefully degrade when location services are unavailable, using last known location with clear user-facing indication of reduced accuracy.
+- **FR-009**: System MUST never transmit or store the user's precise coordinates on any server; proximity calculations should use obfuscated or coarsened location data. No location data (including geohash) may appear in crash reports, analytics, or diagnostic logs. The server-bound accuracy field MUST use a qualitative enum ('high'/'medium'/'low'/'none'), not numeric meters, to prevent precision metadata from narrowing geohash ambiguity. (Principle III)
+- **FR-010**: System MUST gracefully degrade when location services are unavailable, using last known location with clear user-facing indication of reduced accuracy. If no GPS fix is obtained within 30 seconds, the system MUST fall back to network-based location. After 2 minutes with no fix from any source, the location MUST be marked stale. When accuracy exceeds 1000 meters, the system MUST display "approximate" rather than numeric accuracy values.
 - **FR-011**: System MUST respect the user's locale to display distance in miles or kilometers.
-- **FR-012**: System MUST reduce location update frequency when the user is stationary to conserve battery.
+- **FR-012**: System MUST reduce location update frequency when the user is stationary to conserve battery. Stationary is defined as no movement exceeding 50 meters within the current update interval. When stationary, the system MUST progressively double the update interval, up to a maximum of 60 seconds. Normal update frequency resumes when movement is detected.
 - **FR-013**: All operational thresholds in this spec (update intervals, staleness timeout, hysteresis buffer percentage, background update frequency, etc.) MUST be overridable by configuration without requiring a code change.
+- **FR-014**: System MUST handle runtime permission revocation gracefully: stop all active tracking, clear the cached location, and display a prompt guiding the user to re-enable location permission. This includes the case where "Always" permission is downgraded to "While Using" while the app is backgrounded — the system MUST stop the background task and enter the grace period.
+- **FR-015**: System MUST clear all on-device location data (cached position, stored overrides) when the user logs out or deletes their account.
 
 ### Key Entities
 
@@ -132,3 +140,9 @@ As a driver, I want the app to continue tracking my location while running in th
 - The channel preset radii (Local 5mi, Regional 25mi, Wide 50mi) are appropriate for the driving use case: Local covers city/neighborhood, Regional covers a metro area or highway corridor, Wide covers a large region. These are defined by spec 005 and consumed by this layer.
 - Location data coarsening (e.g., geohashing to ~1 km grid cells) provides sufficient precision for proximity matching while protecting user privacy.
 - Battery optimization strategies (reduced update frequency when stationary, background throttling) are acceptable trade-offs for user experience continuity.
+- On-device location data is ephemeral (latest position only, not persisted to disk as a history); encryption at rest is not applicable for this spec since no location history is stored.
+- The iOS blue status bar indicator for background location is system-managed and not controllable by the app; no app-level requirement is needed.
+- Channel preset ownership and persistence requirements are defined by spec 005 (Channel/Radius Selection); this spec consumes but does not own those presets. FR-005 is implemented by spec 005.
+- Locale-aware distance display (FR-011) depends on locale detection, which is deferred to a globalization/i18n specification.
+- Google Play Store background location policy compliance and Android 12+ approximate location handling are deferred to the Android platform adaptation phase.
+- Server-side proximity matching scope boundaries are defined by spec 007; this spec provides only the client-side location layer.
