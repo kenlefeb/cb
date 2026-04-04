@@ -43,6 +43,11 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Local tool state
+.vexp/
+.remember/
+.memsearch/
+
 # Misc
 ~$*
 *~
