@@ -32,13 +32,13 @@ You **MUST** consider the user input before proceeding (if not empty).
        - Group all tasks needed to complete JUST that story
        - Include models, services, endpoints, UI components specific to that story
        - Mark which tasks are [P] parallelizable
-       - If tests requested: Include tests specific to that story
+       - Include tests specific to that story (written before implementation)
      - Polish/Integration tasks (cross-cutting concerns)
-   - **Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature spec or user asks for TDD approach
+   - **Tests are MANDATORY**: Every user story must include test tasks before implementation tasks (TDD)
    - Apply task rules:
      - Different files = mark [P] for parallel
      - Same file = sequential (no [P])
-     - If tests requested: Tests before implementation (TDD order)
+     - Tests before implementation (TDD order)
    - Number tasks sequentially (T001, T002...)
    - Generate dependency graph showing user story completion order
    - Create parallel execution examples per user story
@@ -49,7 +49,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Phase 1: Setup tasks (project initialization)
    - Phase 2: Foundational tasks (blocking prerequisites for all user stories)
    - Phase 3+: One phase per user story (in priority order from spec.md)
-     - Each phase includes: story goal, independent test criteria, tests (if requested), implementation tasks
+     - Each phase includes: story goal, independent test criteria, tests (TDD), implementation tasks
      - Clear [Story] labels (US1, US2, US3...) for each task
      - [P] markers for parallelizable tasks within each story
      - Checkpoint markers after each story phase
@@ -73,7 +73,7 @@ The tasks.md should be immediately executable - each task must be specific enoug
 
 ## Task Generation Rules
 
-**IMPORTANT**: Tests are optional. Only generate test tasks if the user explicitly requested testing or TDD approach in the feature specification.
+**IMPORTANT**: Tests are mandatory. Every user story must include test tasks written before implementation tasks (TDD approach), per the project constitution.
 
 **CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
 
@@ -88,7 +88,7 @@ The tasks.md should be immediately executable - each task must be specific enoug
    
 2. **From Contracts**:
    - Map each contract/endpoint → to the user story it serves
-   - If tests requested: Each contract → contract test task [P] before implementation in that story's phase
+   - Each contract → contract test task [P] before implementation in that story's phase
    
 3. **From Data Model**:
    - Map each entity → to the user story(ies) that need it
@@ -106,6 +106,6 @@ The tasks.md should be immediately executable - each task must be specific enoug
    - Phase 1: Setup (project initialization)
    - Phase 2: Foundational (blocking prerequisites - must complete before user stories)
    - Phase 3+: User Stories in priority order (P1, P2, P3...)
-     - Within each story: Tests (if requested) → Models → Services → Endpoints → Integration
+     - Within each story: Tests (TDD) → Models → Services → Endpoints → Integration
    - Final Phase: Polish & Cross-Cutting Concerns
    - Each user story phase should be a complete, independently testable increment
